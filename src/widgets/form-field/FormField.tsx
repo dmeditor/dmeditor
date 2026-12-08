@@ -26,6 +26,7 @@ export const FormField = (props: DME.WidgetRenderProps<EntityFormField>) => {
       ? new URLSearchParams(window.location.search).get(data.identifier)
       : null;
   const defaultValue = queryValue ? queryValue : data.defaultValue;
+  const readOnly = !!data.readOnly;
 
   const previousType = useRef<string>(data.type);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -78,17 +79,24 @@ export const FormField = (props: DME.WidgetRenderProps<EntityFormField>) => {
               placeholder={data.placeHolder}
               name={data.identifier}
               defaultValue={defaultValue}
+              readOnly={readOnly}
             />
           )}
           {data.type === 'checkbox' && (
-            <input
-              type="checkbox"
-              className={getWidgetStyleClass(styleClasses, 'input-checkbox')}
-              key={defaultValue + ''}
-              name={data.identifier}
-              value={'1'}
-              defaultChecked={defaultValue ? true : false}
-            />
+            <>
+              <input
+                type="checkbox"
+                className={getWidgetStyleClass(styleClasses, 'input-checkbox')}
+                key={defaultValue + ''}
+                name={data.identifier}
+                value={'1'}
+                defaultChecked={defaultValue ? true : false}
+                disabled={readOnly}
+              />
+              {readOnly && defaultValue ? (
+                <input type="hidden" name={data.identifier} value="1" />
+              ) : null}
+            </>
           )}
           {data.type === 'radio' && (
             <div>
@@ -106,7 +114,11 @@ export const FormField = (props: DME.WidgetRenderProps<EntityFormField>) => {
                         name={data.identifier}
                         value={item.value as string}
                         defaultChecked={item.isDefault ? true : false}
+                        disabled={readOnly}
                       />
+                      {readOnly && item.isDefault ? (
+                        <input type="hidden" name={data.identifier} value={item.value as string} />
+                      ) : null}
                       {item.text}
                     </label>
                   ))}
@@ -118,21 +130,37 @@ export const FormField = (props: DME.WidgetRenderProps<EntityFormField>) => {
           {data.type === 'select' && (
             <div>
               {data.options && (
-                <select
-                  name={data.identifier}
-                  defaultValue={defaultValue}
-                  className={getWidgetStyleClass(styleClasses, 'input-select')}
-                >
-                  {data.options.map((item) => (
-                    <option
-                      key={item.value as string}
-                      selected={!defaultValue && item.isDefault ? true : undefined}
-                      value={item.value}
-                    >
-                      {item.text}
-                    </option>
-                  ))}
-                </select>
+                <>
+                  <select
+                    name={data.identifier}
+                    defaultValue={defaultValue}
+                    className={getWidgetStyleClass(styleClasses, 'input-select')}
+                    disabled={readOnly}
+                  >
+                    {data.options.map((item) => (
+                      <option
+                        key={item.value as string}
+                        selected={!defaultValue && item.isDefault ? true : undefined}
+                        value={item.value}
+                      >
+                        {item.text}
+                      </option>
+                    ))}
+                  </select>
+                  {readOnly && (
+                    <input
+                      type="hidden"
+                      name={data.identifier}
+                      value={
+                        defaultValue !== undefined && defaultValue !== ''
+                          ? defaultValue
+                          : ((data.options.find((item) => item.isDefault)?.value as string) ??
+                            (data.options[0]?.value as string) ??
+                            '')
+                      }
+                    />
+                  )}
+                </>
               )}
               {!data.options && <div>Please input options</div>}
             </div>
@@ -144,6 +172,7 @@ export const FormField = (props: DME.WidgetRenderProps<EntityFormField>) => {
               name={data.identifier}
               rows={data.rows || 3}
               defaultValue={defaultValue}
+              readOnly={readOnly}
             ></textarea>
           )}
           {data.type === 'file' &&
@@ -155,6 +184,7 @@ export const FormField = (props: DME.WidgetRenderProps<EntityFormField>) => {
                   accept={data.params?.fileFormat || '*'}
                   className={getWidgetStyleClass(styleClasses, 'input-file')}
                   name={data.identifier}
+                  disabled={readOnly}
                   onChange={(e) => {
                     const file = e.target.files?.[0];
                     setSelectedFileName(file?.name || '');
@@ -174,6 +204,7 @@ export const FormField = (props: DME.WidgetRenderProps<EntityFormField>) => {
                 className={getWidgetStyleClass(styleClasses, 'input-file')}
                 key={data.defaultValue + ''}
                 name={data.identifier}
+                disabled={readOnly}
               />
             ))}
         </div>

@@ -63,6 +63,13 @@ const formFieldWidget: DME.Widget = {
     },
     {
       get name() {
+        return i18n('Readonly', 'property-label');
+      },
+      property: '.readOnly',
+      settingComponent: 'checkbox',
+    },
+    {
+      get name() {
         return i18n('Identifier', 'property-label');
       },
       property: '.identifier',

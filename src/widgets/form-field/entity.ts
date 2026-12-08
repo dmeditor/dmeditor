@@ -4,6 +4,7 @@ export interface EntityFormField {
   label: string;
   identifier: string;
   required?: boolean;
+  readOnly?: boolean;
   type: 'text' | 'checkbox' | 'select' | 'textarea' | 'number' | 'datetime' | 'file' | 'radio';
   options?: Array<Record<string, string | boolean>>;
   rows?: number;
