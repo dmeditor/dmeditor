@@ -74,6 +74,8 @@ export const Form = (props: DME.WidgetRenderProps<EntityForm>) => {
             case 'text':
             case 'textfield':
             case 'select':
+            case 'date':
+            case 'time':
               valid = value.trim() !== '';
               break;
             default:

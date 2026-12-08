@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { css } from '@emotion/css';
-import { Checkbox, Input, TextField } from '@mui/material';
+import { DeleteOutline } from '@mui/icons-material';
+import { Checkbox, IconButton, Input, TextField } from '@mui/material';
 import { useEditorStore } from 'dmeditor/core/main/store';
 import { DataListSettings } from 'dmeditor/core/utility';
 import { NumberInput } from 'dmeditor/core/utility/settings/number-input/NumberInput';
@@ -10,6 +11,7 @@ import { EntityFormField } from './entity';
 
 export const FieldSettings = (props: { data: EntityFormField; path: (string | number)[] }) => {
   const fieldType = props.data.type;
+  const [defaultInputKey, setDefaultInputKey] = useState(0);
 
   const { updateBlockByPath } = useEditorStore();
 
@@ -46,14 +48,32 @@ export const FieldSettings = (props: { data: EntityFormField; path: (string | nu
   return (
     <div>
       <div>
-        {(fieldType === 'text' || fieldType === 'textarea') && (
+        {(fieldType === 'text' ||
+          fieldType === 'textarea' ||
+          fieldType === 'date' ||
+          fieldType === 'time') && (
           <PropertyItem label="Default value">
-            <TextField
-              defaultValue={props.data.defaultValue}
-              onChange={(e) => {
-                changeDefaultValue(e.target.value);
-              }}
-            />
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              <TextField
+                key={defaultInputKey}
+                sx={{ flex: 1 }}
+                type={fieldType === 'date' || fieldType === 'time' ? fieldType : 'text'}
+                defaultValue={props.data.defaultValue ?? ''}
+                onChange={(e) => {
+                  changeDefaultValue(e.target.value);
+                }}
+              />
+              <IconButton
+                size="small"
+                title="Empty"
+                onClick={() => {
+                  changeDefaultValue('');
+                  setDefaultInputKey((key) => key + 1);
+                }}
+              >
+                <DeleteOutline />
+              </IconButton>
+            </div>
           </PropertyItem>
         )}
         {fieldType === 'textarea' && (

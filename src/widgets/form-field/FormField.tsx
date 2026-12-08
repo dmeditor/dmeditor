@@ -75,8 +75,22 @@ export const FormField = (props: DME.WidgetRenderProps<EntityFormField>) => {
         <div>
           {data.type === 'text' && (
             <input
+              key={String(defaultValue ?? '')}
               className={getWidgetStyleClass(styleClasses, 'input-text')}
               placeholder={data.placeHolder}
+              name={data.identifier}
+              defaultValue={defaultValue}
+              readOnly={readOnly}
+            />
+          )}
+          {(data.type === 'date' || data.type === 'time') && (
+            <input
+              key={String(defaultValue ?? '')}
+              type={data.type}
+              className={getWidgetStyleClass(
+                styleClasses,
+                data.type === 'date' ? 'input-date' : 'input-time',
+              )}
               name={data.identifier}
               defaultValue={defaultValue}
               readOnly={readOnly}
@@ -167,6 +181,7 @@ export const FormField = (props: DME.WidgetRenderProps<EntityFormField>) => {
           )}
           {data.type === 'textarea' && (
             <textarea
+              key={String(defaultValue ?? '')}
               className={getWidgetStyleClass(styleClasses, 'input-textarea')}
               placeholder={data.placeHolder}
               name={data.identifier}

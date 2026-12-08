@@ -33,6 +33,8 @@ const formFieldWidget: DME.Widget = {
         options: [
           { label: 'Text input', value: 'text' },
           { label: 'Text area', value: 'textarea' },
+          { label: 'Date', value: 'date' },
+          { label: 'Time', value: 'time' },
           { label: 'Checkbox', value: 'checkbox' },
           { label: 'Select', value: 'select' },
           { label: 'Radio', value: 'radio' },
