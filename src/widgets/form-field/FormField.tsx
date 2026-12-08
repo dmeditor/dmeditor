@@ -21,6 +21,12 @@ export const FormField = (props: DME.WidgetRenderProps<EntityFormField>) => {
 
   const feedbackMessage = feedbacks[data.identifier];
 
+  const queryValue =
+    typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search).get(data.identifier)
+      : null;
+  const defaultValue = queryValue ? queryValue : data.defaultValue;
+
   const previousType = useRef<string>(data.type);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [selectedFileName, setSelectedFileName] = useState('');
@@ -71,17 +77,17 @@ export const FormField = (props: DME.WidgetRenderProps<EntityFormField>) => {
               className={getWidgetStyleClass(styleClasses, 'input-text')}
               placeholder={data.placeHolder}
               name={data.identifier}
-              defaultValue={data.defaultValue}
+              defaultValue={defaultValue}
             />
           )}
           {data.type === 'checkbox' && (
             <input
               type="checkbox"
               className={getWidgetStyleClass(styleClasses, 'input-checkbox')}
-              key={data.defaultValue + ''}
+              key={defaultValue + ''}
               name={data.identifier}
               value={'1'}
-              defaultChecked={data.defaultValue ? true : false}
+              defaultChecked={defaultValue ? true : false}
             />
           )}
           {data.type === 'radio' && (
@@ -114,13 +120,13 @@ export const FormField = (props: DME.WidgetRenderProps<EntityFormField>) => {
               {data.options && (
                 <select
                   name={data.identifier}
-                  defaultValue={data.defaultValue}
+                  defaultValue={defaultValue}
                   className={getWidgetStyleClass(styleClasses, 'input-select')}
                 >
                   {data.options.map((item) => (
                     <option
                       key={item.value as string}
-                      selected={!data.defaultValue && item.isDefault ? true : undefined}
+                      selected={!defaultValue && item.isDefault ? true : undefined}
                       value={item.value}
                     >
                       {item.text}
@@ -137,7 +143,7 @@ export const FormField = (props: DME.WidgetRenderProps<EntityFormField>) => {
               placeholder={data.placeHolder}
               name={data.identifier}
               rows={data.rows || 3}
-              defaultValue={data.defaultValue}
+              defaultValue={defaultValue}
             ></textarea>
           )}
           {data.type === 'file' &&
