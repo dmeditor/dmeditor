@@ -26,6 +26,9 @@ const Select = (props: DME.SettingComponentProps) => {
     updateBlockPropsByPath(blockPath, property || '', value);
   };
 
+  const hasEmptyOption = validOptions?.some((option) => option.value === '');
+  const selected = value ?? (hasEmptyOption ? defaultValue ?? '' : defaultValue);
+
   return (
     <MUISelect
       sx={{
@@ -35,8 +38,9 @@ const Select = (props: DME.SettingComponentProps) => {
         padding: '0px',
         marginLeft: '4px',
       }}
+      displayEmpty={!!hasEmptyOption}
       defaultValue={defaultValue}
-      value={value}
+      value={selected}
       onChange={(e) => handleChange(e.target.value)}
     >
       {validOptions?.map((option) => (

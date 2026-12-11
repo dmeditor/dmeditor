@@ -22,7 +22,7 @@ export const MenuToggle = styled.button<{ color?: string }>`
   padding: 4px;
   margin: 0;
   border: none;
-  background: transparent;
+  background: #ffffff;
   cursor: pointer;
   color: ${(props) => props.color || 'inherit'};
   line-height: 0;

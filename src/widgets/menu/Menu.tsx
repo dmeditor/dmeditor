@@ -71,6 +71,29 @@ export const Menu = (props: DME.WidgetRenderProps<EntityMenu>) => {
     }
   }, [showHamburger]);
 
+  useEffect(() => {
+    const container = toggleRef.current?.closest('.dme-block-container') as HTMLElement | null;
+    if (!showHamburger || !container) {
+      return;
+    }
+    const previous = {
+      position: container.style.position,
+      top: container.style.top,
+      zIndex: container.style.zIndex,
+      backgroundColor: container.style.backgroundColor,
+    };
+    container.style.position = 'sticky';
+    container.style.top = '0px';
+    container.style.zIndex = '3';
+    container.style.backgroundColor = '#ffffff';
+    return () => {
+      container.style.position = previous.position;
+      container.style.top = previous.top;
+      container.style.zIndex = previous.zIndex;
+      container.style.backgroundColor = previous.backgroundColor;
+    };
+  }, [showHamburger]);
+
   const closePopover = () => setPopoverOpen(false);
 
   const renderMenuList = (direction = data.settings?.direction) => (
