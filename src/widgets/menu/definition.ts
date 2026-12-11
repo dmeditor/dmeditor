@@ -40,6 +40,19 @@ export const menuDefinition: DME.Widget = {
       },
     },
     {
+      property: 'settings.mobileShownAs',
+      get name() { return i18n('Mobile shown as', 'property-label'); },
+      identifier: 'menu-mobile-shown-as',
+      settingComponent: 'select',
+      parameters: {
+        defaultValue: '',
+        options: [
+          { value: '', label: 'List' },
+          { value: 'popover', label: 'Pop over' },
+        ],
+      },
+    },
+    {
       property: 'settings.direction',
       get name() { return i18n('Direction', 'property-label'); },
       identifier: 'menu-direction',

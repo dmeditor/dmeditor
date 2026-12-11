@@ -1,11 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { MenuOutlined } from '@mui/icons-material';
+import { Popover } from '@mui/material';
+import { useDevice } from 'dmeditor/core/hooks/useDeivce';
+import { i18n } from 'dmeditor/core/i18n';
 import { useEditorStore, useGlobalVars } from 'dmeditor/core/main/store';
 import { DME, DMEData } from 'dmeditor/core/types';
 import { DataListSettings, RenderToSetting } from 'dmeditor/core/utility';
 import { getWidgetStyleClass, getWidgetStyleClasses } from 'dmeditor/core/utils';
 
 import { EntityMenu } from './enitity';
-import { MenuContainer, MenuItem } from './style';
+import { MenuContainer, MenuItem, MenuPopoverPanel, MenuToggle } from './style';
 
 export const Menu = (props: DME.WidgetRenderProps<EntityMenu>) => {
   const {
@@ -39,6 +43,12 @@ export const Menu = (props: DME.WidgetRenderProps<EntityMenu>) => {
   };
 
   const [locationFileName, setLocationFileName] = useState('./');
+  const [popoverOpen, setPopoverOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const device = useDevice();
+  const mobileShownAs = data.settings?.mobileShownAs || '';
+  const showHamburger = device === 'mobile' && mobileShownAs === 'popover';
+  const popoverId = 'dme-menu-popover-' + props.blockNode.id;
 
   useEffect(() => {
     setLocationFileName(window.location.pathname);
@@ -54,6 +64,53 @@ export const Menu = (props: DME.WidgetRenderProps<EntityMenu>) => {
       setVar(identifier, '');
     };
   }, []);
+
+  useEffect(() => {
+    if (!showHamburger) {
+      setPopoverOpen(false);
+    }
+  }, [showHamburger]);
+
+  const closePopover = () => setPopoverOpen(false);
+
+  const renderMenuList = (direction = data.settings?.direction) => (
+    <MenuContainer
+      className={getWidgetStyleClass(styleClasses, 'container')}
+      color={data.settings?.color}
+    >
+      {data.menuList.map((item, index) => (
+        <MenuItem
+          key={item.identifier || index}
+          className={getWidgetStyleClass(styleClasses, 'menuitem')}
+          direction={direction}
+          style={direction === 'vertical' ? { display: 'block' } : undefined}
+        >
+          {item.identifier ? (
+            <a
+              href={locationFileName + '?' + identifier + '=' + item.identifier}
+              onClick={(e) => {
+                if (mode === 'edit') {
+                  e.preventDefault();
+                  selectMenu(item.identifier);
+                }
+                if (showHamburger) {
+                  closePopover();
+                }
+              }}
+              className={getWidgetStyleClasses(
+                styleClasses,
+                item.identifier === currentMenu ? ['menuitem-link', 'current'] : ['menuitem-link'],
+              )}
+            >
+              {item.text}
+            </a>
+          ) : (
+            <span>{item.text}</span>
+          )}
+        </MenuItem>
+      ))}
+    </MenuContainer>
+  );
 
   return (
     <div>
@@ -77,40 +134,41 @@ export const Menu = (props: DME.WidgetRenderProps<EntityMenu>) => {
           )}
         </RenderToSetting>
       )}
-      <MenuContainer
-        className={getWidgetStyleClass(styleClasses, 'container')}
-        color={data.settings?.color}
-      >
-        {data.menuList.map((item, index) => (
-          <MenuItem
-            key={item.identifier || index}
-            className={getWidgetStyleClass(styleClasses, 'menuitem')}
-            direction={data.settings?.direction}
+      {showHamburger ? (
+        <>
+          <MenuToggle
+            ref={toggleRef}
+            type="button"
+            color={data.settings?.color}
+            className={getWidgetStyleClass(styleClasses, 'toggle')}
+            aria-label={i18n('Open menu')}
+            aria-haspopup="menu"
+            aria-expanded={popoverOpen}
+            aria-controls={popoverId}
+            onClick={() => setPopoverOpen(true)}
           >
-            {item.identifier ? (
-              <a
-                href={locationFileName + '?' + identifier + '=' + item.identifier}
-                onClick={(e) => {
-                  if (mode === 'edit') {
-                    e.preventDefault();
-                    selectMenu(item.identifier);
-                  }
-                }}
-                className={getWidgetStyleClasses(
-                  styleClasses,
-                  item.identifier === currentMenu
-                    ? ['menuitem-link', 'current']
-                    : ['menuitem-link'],
-                )}
-              >
-                {item.text}
-              </a>
-            ) : (
-              <span>{item.text}</span>
-            )}
-          </MenuItem>
-        ))}
-      </MenuContainer>
+            <MenuOutlined />
+          </MenuToggle>
+          <Popover
+            open={popoverOpen}
+            anchorEl={toggleRef.current}
+            onClose={closePopover}
+            anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+            transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+            disableScrollLock
+            disableEnforceFocus={mode === 'edit'}
+          >
+            <MenuPopoverPanel
+              id={popoverId}
+              className={getWidgetStyleClass(styleClasses, 'popover')}
+            >
+              {renderMenuList('vertical')}
+            </MenuPopoverPanel>
+          </Popover>
+        </>
+      ) : (
+        renderMenuList()
+      )}
     </div>
   );
 };

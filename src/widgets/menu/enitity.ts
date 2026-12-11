@@ -6,6 +6,7 @@ export interface EntityMenu {
   settings?: {
     color?: string;
     direction?: 'horizontal' | 'vertical';
+    mobileShownAs?: '' | 'popover';
     general?: DMEData.GeneralSettingType;
   };
 }
