@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { css } from '@emotion/css';
 import styled from '@emotion/styled';
-import { Refresh } from '@mui/icons-material';
+import { DeleteOutline, Refresh } from '@mui/icons-material';
 import { IconButton, Popover, Tooltip } from '@mui/material';
 import { SketchPicker, type ColorResult } from 'react-color';
 
@@ -425,6 +425,10 @@ export const PickColor = (props: {
     onChange?.(localValue);
   };
 
+  const handleClear = () => {
+    onChange?.(undefined);
+  };
+
   const parsed = color ? parseColor(color) : undefined;
   const alpha = parsed?.alpha ?? 1;
   const baseHex = parsed?.hex;
@@ -470,8 +474,11 @@ export const PickColor = (props: {
             <ColorModeText active={mode === 'advanced'} onClick={() => setMode('advanced')}>
               Advanced
             </ColorModeText>
-            <IconButton onClick={handleReset} style={{ marginLeft: 'auto' }}>
-              <Refresh />
+            <IconButton size="small" onClick={handleReset} title="Reset" style={{ marginLeft: 'auto' }}>
+              <Refresh fontSize="small" />
+            </IconButton>
+            <IconButton size="small" onClick={handleClear} title="Delete">
+              <DeleteOutline fontSize="small" />
             </IconButton>
           </div>
           {mode === 'simple' ? (
